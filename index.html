@@ -243,19 +243,77 @@ GRADE : ${grade}
 }
 function copyHasil(){
 
-const text = document.getElementById("hasil").innerText;
+let total = 0;
+let kekurangan = "";
+
+pertanyaan.forEach((q,index)=>{
+
+let nilai = parseInt(document.querySelector(`input[name=q${index}]:checked`).value);
+
+total += nilai;
+
+if(nilai <= 3){
+
+let icon = "";
+
+if(nilai == 3){
+icon = "🟡";
+}else if(nilai == 2){
+icon = "🟠";
+}else{
+icon = "🔴";
+}
+
+kekurangan += `${icon} ${q} (Nilai ${nilai})\n`;
+
+}
+
+});
+
+let persen = ((total/(pertanyaan.length*5))*100).toFixed(1);
+
+let grade = "";
+
+if(persen>=90){
+grade="A";
+}else if(persen>=80){
+grade="B";
+}else if(persen>=70){
+grade="C";
+}else{
+grade="D";
+}
+
+const text = `AUDIT PELAYANAN
+
+Store : ${store.value}
+Kasir : ${kasir.value}
+
+━━━━━━━━━━━━━━
+
+Total Nilai : ${total}/${pertanyaan.length*5}
+
+Persentase : ${persen}%
+
+Grade : ${grade}
+
+━━━━━━━━━━━━━━
+
+AREA PERBAIKAN
+
+${kekurangan=="" ? "Tidak ada." : kekurangan}`;
 
 navigator.clipboard.writeText(text);
 
 const btn = document.getElementById("copyBtn");
 
-btn.innerHTML = "✅ Berhasil Dicopy";
-btn.style.background = "#198754";
+btn.innerHTML="✅ Berhasil Dicopy";
+btn.style.background="#198754";
 
 setTimeout(()=>{
 
-btn.innerHTML = "📋 Copy Hasil";
-btn.style.background = "#0d6efd";
+btn.innerHTML="📋 Copy Hasil";
+btn.style.background="#0d6efd";
 
 },2000);
 
