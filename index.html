@@ -135,6 +135,9 @@ font-weight:bold;
 <div id="form"></div>
 
 <button onclick="hitung()">Hitung Nilai</button>
+<button id="copyBtn" onclick="copyHasil()" style="display:none;margin-top:10px;background:#0d6efd;">
+📋 Copy Hasil
+</button>
 
 <div id="hasil"></div>
 
@@ -218,7 +221,7 @@ grade="D";
 }
 
 document.getElementById("hasil").style.display="block";
-
+document.getElementById("copyBtn").style.display="block";
 document.getElementById("hasil").innerHTML=`
 
 STORE : ${store.value}
@@ -238,7 +241,25 @@ GRADE : ${grade}
 `;
 
 }
+function copyHasil(){
 
+const text = document.getElementById("hasil").innerText;
+
+navigator.clipboard.writeText(text);
+
+const btn = document.getElementById("copyBtn");
+
+btn.innerHTML = "✅ Berhasil Dicopy";
+btn.style.background = "#198754";
+
+setTimeout(()=>{
+
+btn.innerHTML = "📋 Copy Hasil";
+btn.style.background = "#0d6efd";
+
+},2000);
+
+}
 </script>
 
 </body>
