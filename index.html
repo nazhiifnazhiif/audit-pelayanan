@@ -152,7 +152,8 @@ const pertanyaan=[
 "Kasir menawarkan promo",
 "Kasir mengulang pesanan",
 "Kasir mengucapkan terima kasih",
-"Kasir kisar kisur"
+"Kasir kisar kisur",
+"Tes"
 
 ];
 
@@ -222,6 +223,30 @@ grade="D";
 
 document.getElementById("hasil").style.display="block";
 document.getElementById("copyBtn").style.display="block";
+let areaPerbaikan = "";
+
+pertanyaan.forEach((q,index)=>{
+
+let nilai = parseInt(document.querySelector(`input[name=q${index}]:checked`).value);
+
+if(nilai <= 3){
+
+let icon="";
+
+if(nilai==3){
+icon="🟡";
+}else if(nilai==2){
+icon="🟠";
+}else{
+icon="🔴";
+}
+
+areaPerbaikan += `${icon} ${q} (Nilai ${nilai})\n`;
+
+}
+
+});
+
 document.getElementById("hasil").innerHTML=`
 
 STORE : ${store.value}
@@ -238,74 +263,22 @@ PERSENTASE : ${persen}%
 
 GRADE : ${grade}
 
+━━━━━━━━━━━━━━
+
+AREA PERBAIKAN
+
+${areaPerbaikan==""?"Tidak ada.":areaPerbaikan}
+
 `;
 
 }
 function copyHasil(){
 
-let total = 0;
-let kekurangan = "";
-
-pertanyaan.forEach((q,index)=>{
-
-let nilai = parseInt(document.querySelector(`input[name=q${index}]:checked`).value);
-
-total += nilai;
-
-if(nilai <= 3){
-
-let icon = "";
-
-if(nilai == 3){
-icon = "🟡";
-}else if(nilai == 2){
-icon = "🟠";
-}else{
-icon = "🔴";
-}
-
-kekurangan += `${icon} ${q} (Nilai ${nilai})\n`;
-
-}
-
-});
-
-let persen = ((total/(pertanyaan.length*5))*100).toFixed(1);
-
-let grade = "";
-
-if(persen>=90){
-grade="A";
-}else if(persen>=80){
-grade="B";
-}else if(persen>=70){
-grade="C";
-}else{
-grade="D";
-}
-
-const text = `AUDIT PELAYANAN
-
-Store : ${store.value}
-Kasir : ${kasir.value}
-
-━━━━━━━━━━━━━━
-
-Total Nilai : ${total}/${pertanyaan.length*5}
-
-Persentase : ${persen}%
-
-Grade : ${grade}
-
-━━━━━━━━━━━━━━
-
-AREA PERBAIKAN
-
-${kekurangan=="" ? "Tidak ada." : kekurangan}`;
+const text=document.getElementById("hasil").innerText;
 
 navigator.clipboard.writeText(text);
 
-const btn = document.getElementById("copyBtn");
+const btn=document.getElementById("copyBtn");
 
 btn.innerHTML="✅ Berhasil Dicopy";
 btn.style.background="#198754";
