@@ -3,65 +3,122 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Audit Kasir</title>
 
 <style>
+
+*{
+box-sizing:border-box;
+font-family:Segoe UI,Arial,sans-serif;
+}
+
 body{
-    font-family:Arial,sans-serif;
-    background:#f4f4f4;
-    margin:20px;
+margin:0;
+background:#f5f5f5;
+padding:20px;
 }
 
 .container{
-    max-width:700px;
-    margin:auto;
-    background:white;
-    padding:20px;
-    border-radius:10px;
-    box-shadow:0 0 10px rgba(0,0,0,.15);
+max-width:750px;
+margin:auto;
+background:white;
+padding:25px;
+border-radius:15px;
+box-shadow:0 5px 20px rgba(0,0,0,.15);
 }
 
 h1{
-    text-align:center;
+text-align:center;
+margin-bottom:30px;
 }
 
 input{
-    width:100%;
-    padding:10px;
-    margin-bottom:15px;
+width:100%;
+padding:12px;
+margin-bottom:15px;
+border:1px solid #ddd;
+border-radius:8px;
+font-size:15px;
 }
 
 .question{
-    margin-bottom:20px;
+margin-bottom:30px;
+padding-bottom:20px;
+border-bottom:1px solid #eee;
 }
 
-select{
-    width:100%;
-    padding:8px;
+.question p{
+font-weight:bold;
+margin-bottom:12px;
+}
+
+.scale{
+display:flex;
+gap:10px;
+}
+
+.scale input{
+display:none;
+}
+
+.scale label{
+
+flex:1;
+text-align:center;
+padding:12px 0;
+background:#ececec;
+border-radius:8px;
+cursor:pointer;
+transition:.2s;
+font-weight:bold;
+
+}
+
+.scale input:checked + label{
+
+background:#0d6efd;
+color:white;
+
 }
 
 button{
-    width:100%;
-    padding:12px;
-    background:#0d6efd;
-    color:white;
-    border:none;
-    border-radius:8px;
-    cursor:pointer;
-    font-size:16px;
+
+width:100%;
+padding:15px;
+font-size:17px;
+border:none;
+border-radius:10px;
+background:#198754;
+color:white;
+cursor:pointer;
+
 }
 
 button:hover{
-    background:#0b5ed7;
+
+background:#157347;
+
 }
 
 #hasil{
-    margin-top:20px;
-    background:#eee;
-    padding:15px;
-    border-radius:8px;
-    white-space:pre-line;
+
+margin-top:25px;
+padding:20px;
+background:#f1f1f1;
+border-radius:10px;
+white-space:pre-line;
+display:none;
+
 }
+
+.grade{
+
+font-size:22px;
+font-weight:bold;
+
+}
+
 </style>
 
 </head>
@@ -71,66 +128,11 @@ button:hover{
 
 <h1>Audit Kasir</h1>
 
-<label>Store</label>
-<input id="store">
+<input id="store" placeholder="Nama Store">
 
-<label>Nama Kasir</label>
-<input id="kasir">
+<input id="kasir" placeholder="Nama Kasir">
 
-<div class="question">
-Kasir tersenyum kepada customer
-<select class="nilai">
-<option value="1">1 - Sangat Buruk</option>
-<option value="2">2 - Buruk</option>
-<option value="3">3 - Cukup</option>
-<option value="4">4 - Baik</option>
-<option value="5" selected>5 - Sangat Baik</option>
-</select>
-</div>
-
-<div class="question">
-Kasir menyapa customer
-<select class="nilai">
-<option value="1">1</option>
-<option value="2">2</option>
-<option value="3">3</option>
-<option value="4">4</option>
-<option value="5" selected>5</option>
-</select>
-</div>
-
-<div class="question">
-Kasir menawarkan promo
-<select class="nilai">
-<option value="1">1</option>
-<option value="2">2</option>
-<option value="3">3</option>
-<option value="4">4</option>
-<option value="5" selected>5</option>
-</select>
-</div>
-
-<div class="question">
-Kasir mengulang pesanan customer
-<select class="nilai">
-<option value="1">1</option>
-<option value="2">2</option>
-<option value="3">3</option>
-<option value="4">4</option>
-<option value="5" selected>5</option>
-</select>
-</div>
-
-<div class="question">
-Kasir mengucapkan terima kasih
-<select class="nilai">
-<option value="1">1</option>
-<option value="2">2</option>
-<option value="3">3</option>
-<option value="4">4</option>
-<option value="5" selected>5</option>
-</select>
-</div>
+<div id="form"></div>
 
 <button onclick="hitung()">Hitung Nilai</button>
 
@@ -140,27 +142,100 @@ Kasir mengucapkan terima kasih
 
 <script>
 
+const pertanyaan=[
+
+"Kasir tersenyum kepada customer",
+"Kasir menyapa customer",
+"Kasir menawarkan promo",
+"Kasir mengulang pesanan",
+"Kasir mengucapkan terima kasih"
+
+];
+
+const form=document.getElementById("form");
+
+pertanyaan.forEach((q,index)=>{
+
+let html=`
+<div class="question">
+
+<p>${index+1}. ${q}</p>
+
+<div class="scale">
+
+${[1,2,3,4,5].map(n=>`
+
+<input type="radio" name="q${index}" id="q${index}-${n}" value="${n}" ${n==5?"checked":""}>
+
+<label for="q${index}-${n}">${n}</label>
+
+`).join("")}
+
+</div>
+
+</div>
+`;
+
+form.innerHTML+=html;
+
+});
+
 function hitung(){
 
 let total=0;
 
-let semua=document.querySelectorAll(".nilai");
+pertanyaan.forEach((q,index)=>{
 
-semua.forEach(function(item){
-    total += Number(item.value);
+let nilai=document.querySelector(`input[name=q${index}]:checked`);
+
+total+=parseInt(nilai.value);
+
 });
 
-let rata=(total/semua.length).toFixed(2);
+let rata=(total/pertanyaan.length).toFixed(2);
 
-document.getElementById("hasil").innerHTML=
-`HASIL AUDIT
+let persen=((total/(pertanyaan.length*5))*100).toFixed(1);
 
-Store : ${document.getElementById("store").value}
-Kasir : ${document.getElementById("kasir").value}
+let grade="";
 
-Total Nilai : ${total}/25
+if(persen>=90){
 
-Rata-rata : ${rata}/5`;
+grade="A";
+
+}else if(persen>=80){
+
+grade="B";
+
+}else if(persen>=70){
+
+grade="C";
+
+}else{
+
+grade="D";
+
+}
+
+document.getElementById("hasil").style.display="block";
+
+document.getElementById("hasil").innerHTML=`
+
+STORE : ${store.value}
+
+KASIR : ${kasir.value}
+
+━━━━━━━━━━━━━━
+
+TOTAL NILAI : ${total}/${pertanyaan.length*5}
+
+RATA-RATA : ${rata}
+
+PERSENTASE : ${persen}%
+
+GRADE : ${grade}
+
+`;
+
 }
 
 </script>
